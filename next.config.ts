@@ -2,14 +2,10 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-  webpack: (config) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    config.externals.push({
-      '@prisma/internals': 'commonjs @prisma/internals',
-    });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return config;
-  },
+  // @prisma/internals is a heavy CommonJS package; keep it out of the bundle
+  // and resolve it from node_modules at runtime (works with Turbopack, which
+  // replaces the previous webpack externals hack since Next.js 16).
+  serverExternalPackages: ['@prisma/internals'],
 };
 
 export default nextConfig;

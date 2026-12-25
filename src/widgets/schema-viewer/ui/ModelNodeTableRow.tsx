@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Handle, Position, useReactFlow, useStoreApi } from '@xyflow/react';
+import { Handle, Position, useReactFlow, useReactFlowStoreApi } from '@xyflow/react';
 import cc from 'classcat';
 
 import {
@@ -19,26 +19,22 @@ interface IModelNodeTableRowProps {
 }
 
 export function ModelNodeTableRow({ data, sourceTableColumn }: IModelNodeTableRowProps) {
-  const store = useStoreApi();
+  const reactFlowStore = useReactFlowStoreApi();
   const { setCenter, getZoom } = useReactFlow();
 
   const focusNode = async (nodeId: string) => {
-    const { nodeLookup } = store.getState();
-    const nodes = Array.from(nodeLookup).map(([, node]) => node);
+    const { nodes } = reactFlowStore.nodesStore.getState();
+    const node = nodes.find((iterNode) => iterNode.id === nodeId);
 
-    if (nodes.length > 0) {
-      const node = nodes.find((iterNode) => iterNode.id === nodeId);
+    if (!node) return;
 
-      if (!node) return;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const x = node.position.x + node.width! / 2;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const y = node.position.y + node.height! / 2;
+    const zoom = getZoom();
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const x = node.position.x + node.width! / 2;
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const y = node.position.y + node.height! / 2;
-      const zoom = getZoom();
-
-      await setCenter(x, y, { zoom, duration: 1000 });
-    }
+    await setCenter(x, y, { zoom, duration: 1000 });
   };
 
   const isRelations = isRelationed(sourceTableColumn);

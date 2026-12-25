@@ -1,10 +1,9 @@
 'use client';
 import type { ReactNode } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { Provider } from 'react-redux';
 
-import type { TAppStore } from '@/app/store';
 import { makeStore } from '@/app/store';
 
 interface IStoreProviderProps {
@@ -12,22 +11,15 @@ interface IStoreProviderProps {
 }
 
 export const StoreProvider = ({ children }: IStoreProviderProps) => {
-  const storeRef = useRef<TAppStore | null>(null);
-
-  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-  if (!storeRef.current) {
-    // Create the store instance the first time this renders
-    storeRef.current = makeStore();
-  }
+  // Create the store instance lazily, once per component mount
+  const [store] = useState(makeStore);
 
   useEffect(() => {
-    if (storeRef.current != null) {
-      // configure listeners using the provided defaults
-      // optional, but required for `refetchOnFocus`/`refetchOnReconnect` behaviors
-      const unsubscribe = setupListeners(storeRef.current.dispatch);
-      return unsubscribe;
-    }
-  }, []);
+    // configure listeners using the provided defaults
+    // optional, but required for `refetchOnFocus`/`refetchOnReconnect` behaviors
+    const unsubscribe = setupListeners(store.dispatch);
+    return unsubscribe;
+  }, [store]);
 
-  return <Provider store={storeRef.current}>{children}</Provider>;
+  return <Provider store={store}>{children}</Provider>;
 };

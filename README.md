@@ -49,7 +49,7 @@ In Editor in top menu on the right side click icon of sun/moon to switch applica
 This is Next.js web application consist of frontend and API routes. We are using:
 
 - Typescript
-- Next.js 15 with App Router
+- Next.js 16 with App Router
 - React 19 and React Server Components
 - Tailwind CSS, SCSS, PostCSS
 - Redux

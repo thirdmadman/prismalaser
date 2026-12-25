@@ -1,3 +1,8 @@
+/* Establish layer order so React Flow 13's xyflow layer sits between Tailwind's
+   base (preflight) and utilities layers, as required by the React Flow 13
+   migration guide. */
+@layer theme, base, xyflow, components, utilities;
+
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,4 +1,4 @@
-FROM node:20-alpine3.20 AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /build
 
@@ -10,7 +10,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN npm run build
 
-FROM node:20-alpine3.20 AS runner
+FROM node:22-alpine AS runner
 
 RUN apk add dumb-init
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import closeIcon from '@iconify/icons-gg/close-o';
 import { Icon } from '@iconify/react';
 import LZString from 'lz-string';
@@ -20,9 +20,29 @@ const EDITOR_WIDTH_LOCAL_STORAGE_KEY = 'Prismalaser.schemaEditorWidth';
 const EDITOR_SCHEMA_COMPRESSED_LOCAL_STORAGE_KEY = 'Prismalaser.schemaCompressed';
 const XL_BREAKPOINT = 1280; // Tailwind's xl breakpoint
 
+const XL_QUERY = `(min-width: ${String(XL_BREAKPOINT)}px)`;
+
+const subscribeToXL = (onStoreChange: () => void) => {
+  const mql = window.matchMedia(XL_QUERY);
+  mql.addEventListener('change', onStoreChange);
+  return () => {
+    mql.removeEventListener('change', onStoreChange);
+  };
+};
+
+const getXLSnapshot = () => window.matchMedia(XL_QUERY).matches;
+
+const subscribeToNothing = () => () => undefined;
+
+const getMountedSnapshot = () => true;
+
+const getUnmountedSnapshot = () => false;
+
 export default function SchemaEditor() {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isXL, setIsXL] = useState(false);
+  // Hydration-aware flags via useSyncExternalStore (no setState-in-effect needed):
+  // server snapshot is false, client snapshot reflects the real state.
+  const isMounted = useSyncExternalStore(subscribeToNothing, getMountedSnapshot, getUnmountedSnapshot);
+  const isXL = useSyncExternalStore(subscribeToXL, getXLSnapshot, getUnmountedSnapshot);
   const widthInitializedRef = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
   const [savedEditorWidth, saveEditorWidth] = useLocalStorage<number | null>(EDITOR_WIDTH_LOCAL_STORAGE_KEY, null);
@@ -34,19 +54,6 @@ export default function SchemaEditor() {
   const sourceText = useAppSelector(selectText);
   const status = useAppSelector(selectStatus);
   const editorWidth = useAppSelector(selectSchemaEditorWidth);
-
-  // Check breakpoint on mount and resize
-  useEffect(() => {
-    setIsMounted(true);
-    const checkXL = () => {
-      setIsXL(window.innerWidth >= XL_BREAKPOINT);
-    };
-    checkXL();
-    window.addEventListener('resize', checkXL);
-    return () => {
-      window.removeEventListener('resize', checkXL);
-    };
-  }, []);
 
   // Initialize Redux from useLocalStorage on mount
   useEffect(() => {
@@ -89,7 +96,7 @@ export default function SchemaEditor() {
       ref={sectionRef}
       className="relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
       style={{
-        ...(isMounted && isXL && editorWidth !== null ? { width: editorWidth } : { width: '100%' }),
+        ...(isMounted && isXL ? { width: editorWidth ?? DEFAULT_WIDTH } : { width: '100%' }),
       }}
     >
       <EditorView value={sourceText} />

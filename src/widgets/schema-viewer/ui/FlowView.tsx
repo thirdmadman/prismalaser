@@ -10,9 +10,9 @@ import {
   Controls,
   type Node,
   type NodeChange,
+  type NodeChangeset,
   ReactFlow,
   type Viewport,
-  applyNodeChanges,
   useNodesInitialized,
   useOnViewportChange,
   useReactFlow,
@@ -27,7 +27,6 @@ import ModelNode from './ModelNode';
 import RelationEdge from './RelationEdge';
 import { updateSchemaStringByChanges } from '../lib/updateSchemaStringByChanges';
 import type { DMMF } from '@prisma/generator-helper';
-import { selectTheme } from '@/app/features/configs/configsSlice';
 import {
   selectDmmf,
   selectIsEditorOpened,
@@ -76,7 +75,6 @@ export function FlowView() {
     isStopped: true,
   });
   const [viewportState, setViewportState] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
-  const theme = useAppSelector(selectTheme);
 
   useDebounce(
     () => {
@@ -124,22 +122,16 @@ export function FlowView() {
     dispatch(rearrangeNodes({ dmmf, layout }));
   };
 
-  const onNodesChangeAction = (
-    changes: Array<NodeChange<TCustomNode>>,
-    nodes: Array<TCustomNode>,
-    schemaText: string
-  ) => {
-    // Deep clone nodes before passing to applyNodeChanges because Redux uses Immer
+  const onNodesChangeAction = (changes: NodeChangeset<TCustomNode>, nodes: Array<TCustomNode>, schemaText: string) => {
+    // Deep clone nodes before passing to applyTo because Redux uses Immer
     // which creates read-only draft objects that cannot be mutated directly.
     const clonedNodes = JSON.parse(JSON.stringify(nodes)) as Array<Node<TCustomNodeData>>;
-    const calculatedChanges = applyNodeChanges<Node<TCustomNodeData>>(changes, clonedNodes);
+    const calculatedChanges = changes.applyTo(clonedNodes);
     dispatch(setNodes(calculatedChanges));
-    const filteredChangesOnlyPosition = changes.filter((el) => el.type === 'position');
+    const filteredChangesOnlyPosition = changes.toArray().filter((el) => el.type === 'position');
     if (filteredChangesOnlyPosition.length === 0) {
       return;
     }
-
-    let isFinished = false;
 
     const isFinishedDragging = filteredChangesOnlyPosition.filter((el) => el.dragging === false);
     const accumulatedChanges = [...viewChanges.changes, ...filteredChangesOnlyPosition];
@@ -147,13 +139,11 @@ export function FlowView() {
     if (isFinishedDragging.length === 0) {
       setViewChanges({
         changes: accumulatedChanges,
-        isStopped: isFinished,
+        isStopped: false,
       });
 
       return;
     }
-
-    isFinished = true;
 
     setViewChanges({
       changes: [],
@@ -178,7 +168,6 @@ export function FlowView() {
         onNodesChange={(changes) => {
           onNodesChangeAction(changes, nodes, schemaText);
         }}
-        colorMode={theme}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={2} color="currentColor" className="text-gray-200" />
         <Controls

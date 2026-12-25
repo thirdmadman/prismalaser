@@ -5,21 +5,16 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import reactPlugin from 'eslint-plugin-react';
 import globals from 'globals';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
-import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { FlatCompat } from '@eslint/eslintrc';
 import importPlugin from 'eslint-plugin-import';
 import sortExports from 'eslint-plugin-sort-exports';
-import { fixupConfigRules } from '@eslint/compat';
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
+import nextTypescript from 'eslint-config-next/typescript';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+// eslint-config-next@16 registers the jsx-a11y plugin itself (different module
+// instance); redefining a plugin with another object throws
+// "Cannot redefine plugin", so merge only the strict preset's rules.
+const { plugins: _jsxA11yPlugins, ...jsxA11yStrictRules } = jsxA11y.flatConfigs.strict;
 
 export default tseslint.config(
   {
@@ -34,8 +29,8 @@ export default tseslint.config(
     files: ['**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
-  ...fixupConfigRules(compat.extends('plugin:@next/next/core-web-vitals')),
-  ...compat.extends('next/typescript'),
+  ...nextCoreWebVitals,
+  ...nextTypescript,
   eslint.configs.recommended,
   tseslint.configs.recommended,
   tseslint.configs.eslintRecommended,
@@ -43,9 +38,8 @@ export default tseslint.config(
   tseslint.configs.stylisticTypeChecked,
   reactPlugin.configs.flat.recommended,
   reactPlugin.configs.flat['jsx-runtime'],
-  reactHooks.configs['recommended-latest'],
   reactRefresh.configs.recommended,
-  jsxA11y.flatConfigs.strict,
+  jsxA11yStrictRules,
   // needs to be at the bottom to override any other rules
   prettierConfig,
   eslintPluginPrettierRecommended,

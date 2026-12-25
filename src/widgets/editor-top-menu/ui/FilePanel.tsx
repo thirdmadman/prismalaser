@@ -27,8 +27,8 @@ export default function FilePanel() {
         Download Schema
       </MenuPanelButton>
       <MenuPanelButton
-        onClick={async () => {
-          await copyUrlToClipboard(text);
+        onClick={() => {
+          copyUrlToClipboard(text).catch(console.error);
         }}
       >
         Copy link

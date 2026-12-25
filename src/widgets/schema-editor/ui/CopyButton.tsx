@@ -12,15 +12,17 @@ export function CopyButton() {
 
   const text = useAppSelector(selectText);
 
-  const copy = async () => {
-    await copyUrlToClipboard(text);
+  const copy = () => {
+    copyUrlToClipboard(text)
+      .then(() => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          setShowCopied(false);
+        }, 2000);
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setShowCopied(false);
-    }, 2000);
-
-    setShowCopied(true);
+        setShowCopied(true);
+      })
+      .catch(console.error);
   };
 
   return (
