@@ -3,6 +3,9 @@ import { Icon } from '@iconify/react';
 import { ControlButton, getNodesBounds, getViewportForBounds, useReactFlow } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 
+import { selectTheme } from '@/app/features/configs/configsSlice';
+import { useAppSelector } from '@/app/hooks';
+
 import styles from './FlowView.module.css';
 
 const downloadImage = (dataUrl: string) => {
@@ -16,6 +19,7 @@ const downloadImage = (dataUrl: string) => {
 // Mostly a copy from the React Flow example: https://reactflow.dev/examples/misc/download-image
 export default function DownloadButton() {
   const { getNodes } = useReactFlow();
+  const theme = useAppSelector(selectTheme);
   const onClick = () => {
     // we calculate a transform for the nodes so that all nodes are visible
     // we then overwrite the transform of the `.react-flow__viewport` element
@@ -27,7 +31,7 @@ export default function DownloadButton() {
     const viewport: HTMLDivElement = document.querySelector('.react-flow__viewport')!;
 
     toPng(viewport, {
-      backgroundColor: '#e5e7eb',
+      backgroundColor: theme === 'dark' ? '#171717' : '#ffffff',
       width: imageWidth,
       height: imageHeight,
       style: {
