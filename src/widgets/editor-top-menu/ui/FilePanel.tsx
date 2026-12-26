@@ -1,3 +1,6 @@
+import type { ChangeEvent } from 'react';
+import { useRef } from 'react';
+
 import { MenuPanel } from './MenuPanel';
 import { MenuPanelButton } from './MenuPanelButton';
 import {
@@ -5,6 +8,8 @@ import {
   formatSchemaAsync,
   insertPositionComments,
   selectText,
+  setFileName,
+  setText,
 } from '@/app/features/editor/editorSlice';
 import { selectNodes } from '@/app/features/flowView/flowViewSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -15,9 +20,24 @@ export default function FilePanel() {
   const text = useAppSelector(selectText);
   const nodes = useAppSelector(selectNodes);
   const dispatch = useAppDispatch();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileOpen = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    void file.text().then((fileText) => {
+      dispatch(setText(fileText));
+      dispatch(setFileName(file.name));
+    });
+  };
 
   return (
     <MenuPanel>
+      <MenuPanelButton onClick={() => fileInputRef.current?.click()}>Open file…</MenuPanelButton>
+      <input ref={fileInputRef} type="file" accept=".prisma" className="sr-only" onChange={handleFileOpen} />
       <MenuPanelButton onClick={() => dispatch(formatSchemaAsync(text))}>Format</MenuPanelButton>
       <MenuPanelButton
         onClick={() => {

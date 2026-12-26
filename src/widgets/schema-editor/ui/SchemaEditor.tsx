@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import closeIcon from '@iconify/icons-gg/close-o';
 import { Icon } from '@iconify/react';
 import LZString from 'lz-string';
@@ -9,7 +9,7 @@ import { useLocalStorage } from 'react-use';
 import { EditorView } from './EditorView';
 import { ResizeHandle } from './ResizeHandle';
 import { selectSchemaEditorWidth, setSchemaEditorWidth } from '@/app/features/configs/configsSlice';
-import { selectStatus, selectText, setText } from '@/app/features/editor/editorSlice';
+import { selectStatus, selectText, setFileName, setText } from '@/app/features/editor/editorSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { INITIAL_PLACEHOLDER_SCHEMA } from '@/shared/config';
 
@@ -54,6 +54,7 @@ export default function SchemaEditor() {
   const sourceText = useAppSelector(selectText);
   const status = useAppSelector(selectStatus);
   const editorWidth = useAppSelector(selectSchemaEditorWidth);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   // Initialize Redux from useLocalStorage on mount
   useEffect(() => {
@@ -92,11 +93,34 @@ export default function SchemaEditor() {
   }, [dispatch]);
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- drop target; the keyboard-accessible equivalent is File > Open file…
     <section
       ref={sectionRef}
       className="relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
       style={{
         ...(isMounted && isXL ? { width: editorWidth ?? DEFAULT_WIDTH } : { width: '100%' }),
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsDragOver(false);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        const files = e.dataTransfer.files;
+        if (files.length === 0) {
+          return;
+        }
+        const file = files[0];
+        void file.text().then((fileText) => {
+          dispatch(setText(fileText));
+          dispatch(setFileName(file.name));
+        });
       }}
     >
       <EditorView value={sourceText} />
@@ -128,6 +152,12 @@ export default function SchemaEditor() {
       {status === 'loading' ? (
         <div className="absolute w-8 h-8 border-2 border-b-0 border-l-0 border-blue-500 rounded-full right-4 bottom-4 animate-spin" />
       ) : null}
+
+      {isDragOver && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/60 text-lg font-semibold text-white">
+          Drop schema.prisma
+        </div>
+      )}
     </section>
   );
 }
