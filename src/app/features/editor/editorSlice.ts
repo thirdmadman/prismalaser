@@ -48,7 +48,8 @@ export const editorSlice = createAppSlice({
     clearStoredData: create.reducer((state) => {
       state.text = INITIAL_PLACEHOLDER_SCHEMA;
       try {
-        localStorage.removeItem('prismalaser.text');
+        localStorage.removeItem('Prismalaser.schemaCompressed');
+        localStorage.removeItem('Prismalaser.schemaEditorWidth');
       } catch (error) {
         console.error(error);
       }
