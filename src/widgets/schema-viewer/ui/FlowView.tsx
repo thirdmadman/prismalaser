@@ -228,7 +228,7 @@ export function FlowView() {
   };
 
   return (
-    <section className={cc([styles.flowViewSection, 'xl:min-h-full'])}>
+    <section className={cc([styles.flowViewSection, 'dark:bg-neutral-900', 'xl:min-h-full'])}>
       <Markers />
       <ReactFlow
         nodes={nodes}

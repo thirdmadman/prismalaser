@@ -94,7 +94,7 @@ export default function SchemaEditor() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
+      className="relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
       style={{
         ...(isMounted && isXL ? { width: editorWidth ?? DEFAULT_WIDTH } : { width: '100%' }),
       }}
