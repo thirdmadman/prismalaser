@@ -12,6 +12,7 @@ const darkModeImage = (
     height="24"
     alt="dark"
     className="min-w-6  cursor-pointer"
+    suppressHydrationWarning
   />
 );
 
@@ -22,6 +23,7 @@ const lightModeImage = (
     height="24"
     alt="light"
     className="min-w-6 cursor-pointer"
+    suppressHydrationWarning
   />
 );
 

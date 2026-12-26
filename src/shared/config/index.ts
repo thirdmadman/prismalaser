@@ -33,6 +33,8 @@ enum Role {
 }
 `.trim();
 
+export const THEME_STORAGE_KEY = 'Prismalaser.theme';
+
 export const VIEWPORT_STORAGE_KEY = 'Prismalaser.viewport';
 
 export const defaultSchemaFileName = 'schema.prisma';

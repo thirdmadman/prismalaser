@@ -1,5 +1,6 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createAppSlice } from '@/app/createAppSlice';
+import { THEME_STORAGE_KEY } from '@/shared/config';
 
 type TThemeVariants = 'dark' | 'light';
 
@@ -7,6 +8,18 @@ export interface IConfigsSliceState {
   theme: TThemeVariants;
   schemaEditorWidth: number | null;
 }
+
+export const readStoredTheme = (): TThemeVariants => {
+  if (typeof window === 'undefined') {
+    return 'light';
+  }
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === 'dark' || stored === 'light' ? stored : 'light';
+  } catch {
+    return 'light';
+  }
+};
 
 const initialState: IConfigsSliceState = {
   theme: 'light',

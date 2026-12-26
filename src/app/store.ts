@@ -10,6 +10,7 @@ import {
   setIsSetFitViewNeeded,
 } from './features/flowView/flowViewSlice';
 import type { Action, ThunkAction } from '@reduxjs/toolkit';
+import { THEME_STORAGE_KEY } from '@/shared/config';
 
 const rootReducer = combineSlices(editorSlice, flowViewSlice, configsSlice);
 export type TRootState = ReturnType<typeof rootReducer>;
@@ -84,5 +85,21 @@ listenerMiddleware.startListening.withTypes<TRootState, TAppDispatch>()({
 
     await listenerApi.dispatch(validateSchemaAsync(text));
     listenerApi.dispatch(setIsSetFitViewNeeded(true));
+  },
+});
+
+listenerMiddleware.startListening.withTypes<TRootState, TAppDispatch>()({
+  predicate: (_action, currentState, previousState) => {
+    return currentState.configs.theme !== previousState.configs.theme;
+  },
+  effect: (_action, listenerApi) => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, listenerApi.getState().configs.theme);
+    } catch (error) {
+      console.error(error);
+    }
   },
 });
