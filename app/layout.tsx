@@ -1,1 +1,1 @@
-export { default } from '@/app/RootLayout';
+export { default, metadata } from '@/app/RootLayout';
