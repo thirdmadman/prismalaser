@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import doubleChevronLeft from '@iconify/icons-gg/chevron-double-left';
 import doubleChevronRight from '@iconify/icons-gg/chevron-double-right';
 import listTree from '@iconify/icons-gg/list-tree';
@@ -45,6 +45,7 @@ import {
   setViewport,
 } from '@/app/features/flowView/flowViewSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { VIEWPORT_STORAGE_KEY } from '@/shared/config';
 import { getElkLayout } from '@/shared/lib/layout';
 import type { TCustomEdge, TCustomNode, TCustomNodeData } from '@/shared/lib/types';
 import { useMediaQuery } from '@/shared/lib/useMediaQuery';
@@ -60,6 +61,13 @@ const edgeTypes = {
   relation: RelationEdge,
 };
 
+interface ISavedViewport {
+  x: number;
+  y: number;
+  zoom: number;
+  names: Array<string>;
+}
+
 export function FlowView() {
   const dispatch = useAppDispatch();
   const nodes = useAppSelector(selectNodes);
@@ -67,7 +75,7 @@ export function FlowView() {
   const schemaText = useAppSelector(selectText);
   const dmmf = useAppSelector(selectDmmf);
   const isSetFitViewNeeded = useAppSelector(selectIsSetFitViewNeeded);
-  const { fitView } = useReactFlow();
+  const { fitView, setViewport: setViewportCamera } = useReactFlow();
   const isEditorOpened = useAppSelector(selectIsEditorOpened);
   const nodesInitialized = useNodesInitialized();
   const [viewChanges, setViewChanges] = useState<{ changes: Array<NodeChange>; isStopped: boolean }>({
@@ -75,10 +83,58 @@ export function FlowView() {
     isStopped: true,
   });
   const [viewportState, setViewportState] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
+  // Share links (?data=) always fit to view: a saved camera belongs to a different schema.
+  const [shareLink] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('data')
+  );
+  const [savedViewport] = useState<ISavedViewport | null>(() => {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    const raw = window.localStorage.getItem(VIEWPORT_STORAGE_KEY);
+    if (raw === null) {
+      return null;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+    if (typeof parsed !== 'object' || parsed === null) {
+      return null;
+    }
+    const candidate = parsed as Partial<ISavedViewport>;
+    if (
+      typeof candidate.x !== 'number' ||
+      typeof candidate.y !== 'number' ||
+      typeof candidate.zoom !== 'number' ||
+      !Array.isArray(candidate.names)
+    ) {
+      return null;
+    }
+    return candidate as ISavedViewport;
+  });
+  const namesRef = useRef<Array<string>>([]);
+
+  useEffect(() => {
+    namesRef.current = dmmf ? [...dmmf.models.map((m) => m.name), ...dmmf.enums.map((e) => e.name)] : [];
+  }, [dmmf]);
 
   useDebounce(
     () => {
       dispatch(setViewport(viewportState));
+      try {
+        const payload: ISavedViewport = {
+          x: viewportState.x,
+          y: viewportState.y,
+          zoom: viewportState.zoom,
+          names: namesRef.current,
+        };
+        window.localStorage.setItem(VIEWPORT_STORAGE_KEY, JSON.stringify(payload));
+      } catch (error) {
+        console.error(error);
+      }
     },
     10000,
     [viewportState]
@@ -94,12 +150,29 @@ export function FlowView() {
       return;
     }
 
+    const currentNames = dmmf ? [...dmmf.models.map((m) => m.name), ...dmmf.enums.map((e) => e.name)] : null;
+    const canRestore =
+      savedViewport !== null &&
+      !shareLink &&
+      currentNames !== null &&
+      savedViewport.names.every((name) => currentNames.includes(name));
+
+    if (canRestore) {
+      setViewportCamera({ x: savedViewport.x, y: savedViewport.y, zoom: savedViewport.zoom }, { duration: 0 }).catch(
+        (e: unknown) => {
+          console.error(e);
+        }
+      );
+      dispatch(setIsSetFitViewNeeded(false));
+      return;
+    }
+
     fitView()
       .then(() => dispatch(setIsSetFitViewNeeded(false)))
       .catch((e: unknown) => {
         console.error(e);
       });
-  }, [dispatch, fitView, isSetFitViewNeeded, nodesInitialized]);
+  }, [dispatch, dmmf, fitView, isSetFitViewNeeded, nodesInitialized, savedViewport, shareLink, setViewportCamera]);
 
   useOnViewportChange({
     onChange: (viewport: Viewport) => {

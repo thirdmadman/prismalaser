@@ -2,7 +2,7 @@ import { formatSchema, validateSchema } from './editorAPI';
 import type { DMMF } from '@prisma/generator-helper';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createAppSlice } from '@/app/createAppSlice';
-import { INITIAL_PLACEHOLDER_SCHEMA, defaultSchemaFileName } from '@/shared/config';
+import { INITIAL_PLACEHOLDER_SCHEMA, VIEWPORT_STORAGE_KEY, defaultSchemaFileName } from '@/shared/config';
 import { insertPositionCommentsToSchemaString } from '@/shared/lib/insertPositionCommentsToSchemaString';
 import type { ISchemaError, TCustomNode } from '@/shared/lib/types';
 
@@ -50,6 +50,7 @@ export const editorSlice = createAppSlice({
       try {
         localStorage.removeItem('Prismalaser.schemaCompressed');
         localStorage.removeItem('Prismalaser.schemaEditorWidth');
+        localStorage.removeItem(VIEWPORT_STORAGE_KEY);
       } catch (error) {
         console.error(error);
       }
