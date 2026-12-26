@@ -7,6 +7,7 @@ type TThemeVariants = 'dark' | 'light';
 export interface IConfigsSliceState {
   theme: TThemeVariants;
   schemaEditorWidth: number | null;
+  isMiniMapVisible: boolean;
 }
 
 export const readStoredTheme = (): TThemeVariants => {
@@ -24,6 +25,7 @@ export const readStoredTheme = (): TThemeVariants => {
 const initialState: IConfigsSliceState = {
   theme: 'light',
   schemaEditorWidth: null,
+  isMiniMapVisible: false,
 };
 
 // If you are not using async thunks you can use the standalone `createSlice`.
@@ -37,12 +39,16 @@ export const configsSlice = createAppSlice({
     setSchemaEditorWidth: create.reducer((state, action: PayloadAction<number | null>) => {
       state.schemaEditorWidth = action.payload;
     }),
+    setMiniMapVisible: create.reducer((state, action: PayloadAction<boolean>) => {
+      state.isMiniMapVisible = action.payload;
+    }),
   }),
   selectors: {
     selectTheme: (configs) => configs.theme,
     selectSchemaEditorWidth: (configs) => configs.schemaEditorWidth,
+    selectIsMiniMapVisible: (configs) => configs.isMiniMapVisible,
   },
 });
 
-export const { setTheme, setSchemaEditorWidth } = configsSlice.actions;
-export const { selectTheme, selectSchemaEditorWidth } = configsSlice.selectors;
+export const { setTheme, setSchemaEditorWidth, setMiniMapVisible } = configsSlice.actions;
+export const { selectTheme, selectSchemaEditorWidth, selectIsMiniMapVisible } = configsSlice.selectors;

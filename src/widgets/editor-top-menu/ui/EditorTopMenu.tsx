@@ -10,13 +10,12 @@ import Image from 'next/image';
 
 import AboutPanel from './AboutPanel';
 import FilePanel from './FilePanel';
-import { MenuPanel } from './MenuPanel';
-import { MenuPanelButton } from './MenuPanelButton';
+import SettingsPanel from './SettingsPanel';
 import { ThemeSwitch } from '@/shared/ui/theme-switch/ThemeSwitch';
 
 const menuItems = [
   { id: 'file', icon: fileIcon, submenu: <FilePanel />, label: 'File' },
-  { id: 'settings', icon: optionsIcon, submenu: null, label: 'Settings' },
+  { id: 'settings', icon: optionsIcon, submenu: <SettingsPanel />, label: 'Settings' },
   { id: 'about', icon: crownIcon, submenu: <AboutPanel />, label: 'About' },
 ];
 
@@ -70,11 +69,7 @@ export default function EditorTopMenu() {
               </button>
               {active && active === item.id && (
                 <div className="absolute z-10 mt-2 w-56 px-6 py-3 gap-1 origin-top-right rounded-md bg-neutral-100 dark:bg-neutral-900 text-sm transition shadow-lg dark:shadow-neutral-600/50 ring-1 ring-black/5 dark:ring-white/5 transition focus:outline-hidden data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in">
-                  {item.submenu ?? (
-                    <MenuPanel>
-                      <MenuPanelButton>Empty</MenuPanelButton>
-                    </MenuPanel>
-                  )}
+                  {item.submenu}
                 </div>
               )}
             </div>

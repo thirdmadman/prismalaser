@@ -8,6 +8,7 @@ import {
   BackgroundVariant,
   ControlButton,
   Controls,
+  MiniMap,
   type Node,
   type NodeChange,
   type NodeChangeset,
@@ -27,6 +28,7 @@ import ModelNode from './ModelNode';
 import RelationEdge from './RelationEdge';
 import { updateSchemaStringByChanges } from '../lib/updateSchemaStringByChanges';
 import type { DMMF } from '@prisma/generator-helper';
+import { selectIsMiniMapVisible } from '@/app/features/configs/configsSlice';
 import {
   selectDmmf,
   selectIsEditorOpened,
@@ -74,6 +76,7 @@ export function FlowView() {
   const edges = useAppSelector(selectEdges);
   const schemaText = useAppSelector(selectText);
   const dmmf = useAppSelector(selectDmmf);
+  const isMiniMapVisible = useAppSelector(selectIsMiniMapVisible);
   const isSetFitViewNeeded = useAppSelector(selectIsSetFitViewNeeded);
   const { fitView, setViewport: setViewportCamera } = useReactFlow();
   const isEditorOpened = useAppSelector(selectIsEditorOpened);
@@ -275,6 +278,8 @@ export function FlowView() {
             <Icon icon={isEditorOpened ? doubleChevronLeft : doubleChevronRight} height={24} width={24} />
           </ControlButton>
         </Controls>
+
+        {isMiniMapVisible && <MiniMap pannable />}
       </ReactFlow>
     </section>
   );
