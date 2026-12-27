@@ -46,23 +46,23 @@ In Editor in top menu on the right side click icon of sun/moon to switch applica
 
 ## Stack
 
-This is Next.js web application consist of frontend and API routes. We are using:
+This is a Vite single-page application — fully client-side, no server and no API routes. The Prisma schema engine runs in your browser via WebAssembly. We are using:
 
 - Typescript
-- Next.js 16 with App Router
-- React 19 and React Server Components
+- Vite 7 with React Router (client-side routing)
+- React 19
 - Tailwind CSS, SCSS, PostCSS
 - Redux
 - React Flow
 - Monaco Editor for React
+- Prisma — schema validation and formatting run in the browser via `@prisma/prisma-schema-wasm` (WebAssembly)
 - ESlint and Prettier
-- Prisma
 
 ## How to run
 
 ### Locally with NPM
 
-Firstly, you need to install all required dependencies.
+Firstly, you need to install all required dependencies. This also generates the Prisma WebAssembly engine files (a post-install step):
 
 ```sh
 npm i
@@ -70,11 +70,18 @@ npm i
 
 #### Run locally in dev mode
 
-Science this is Next.js project you can run it locally form sources.
+Since this is a Vite project you can run it locally from sources.
 To run this project in dev mode use:
 
 ```sh
 npm run dev
+```
+
+#### Run the production build locally
+
+```sh
+npm run build
+npm run preview
 ```
 
 ### Run in docker
@@ -82,7 +89,7 @@ npm run dev
 Latest release of the project are published via CI to GitHub Container Registry, you can pull image and run by this command:
 
 ```sh
-docker run -p 3000:3000 ghcr.io/thirdmadman/prismalaser
+docker run -p 3333:80 ghcr.io/thirdmadman/prismalaser
 ```
 
 ## Credits

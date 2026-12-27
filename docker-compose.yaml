@@ -1,15 +1,25 @@
 name: prismalaser
+
 services:
   frontend:
     container_name: prismalaser-frontend
     image: ghcr.io/thirdmadman/prismalaser:latest
     platform: linux/amd64
-    env_file: ./.env
-    pull_policy: always
+    # Use the locally built image when present (`npm run docker:build`), pull
+    # from GHCR only when missing. With the previous `always`, `docker:start`
+    # silently ran the last *published* image instead of the local build — and
+    # until the Vite image is merged+published, that pull would serve the old
+    # Next.js image (which listens on 3000, not 80).
+    pull_policy: missing
     build:
       context: .
       dockerfile: ./Dockerfile
+      args:
+        # GTM is inlined at build time (Vite: import.meta.env.VITE_GTM_ID), so
+        # it flows in as a build ARG, not a runtime env. Compose interpolates
+        # ${VITE_GTM_ID} from the shell or the repo-root .env (compose loads
+        # .env automatically for interpolation); empty = no GTM.
+        VITE_GTM_ID: ${VITE_GTM_ID:-}
     restart: always
     ports:
-      - 3333:3000
-
+      - 3333:80
