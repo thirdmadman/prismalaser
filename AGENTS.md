@@ -170,6 +170,12 @@ Layers import downward only: `app → pages → widgets → features → shared`
   from the `.dark` class on `<html>`); library styles live in `@layer xyflow` — the layer
   order is declared at the top of `src/app/tailwind.css`, which must stay the first CSS
   import in `src/main.tsx`.
+- The schema-editor `<section>` carries the `nokey` class and must keep it: React Flow's
+  global key handlers (`panActivationKeyCode` defaults to `Space`, plus Backspace/Delete)
+  only skip `input`/`textarea`/`select`/`[contenteditable]`/`.nokey` targets, and Monaco on
+  Chromium types through the EditContext API (`div.native-edit-context`) — without `.nokey`,
+  React Flow `preventDefault`s Space and the editor swallows every typed space (upstream
+  xyflow#5037; Firefox/Safari unaffected — no EditContext).
 - Docker: the builder runs `node:22-alpine` (Node 20 is EOL; Prisma 7 and ESLint 10 both
   require ≥ 20.19) and MUST keep devDeps (`npm ci` without `--omit=dev` — vendor + build
   need them; never set `NODE_ENV=production` in the builder). The runner is `nginx:alpine`

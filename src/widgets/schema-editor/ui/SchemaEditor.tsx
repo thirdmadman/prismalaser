@@ -90,10 +90,15 @@ export default function SchemaEditor() {
   }, [dispatch]);
 
   return (
+    // `nokey` is load-bearing: React Flow's global key handlers (panActivationKeyCode
+    // defaults to Space, plus Backspace/Delete) only treat input/textarea/contenteditable/
+    // .nokey targets as typing. Monaco on Chromium types through EditContext
+    // (div.native-edit-context), which matches none of those, so without .nokey
+    // React Flow preventDefaults Space and the editor swallows spaces (xyflow#5037).
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- drop target; the keyboard-accessible equivalent is File > Open file…
     <section
       ref={sectionRef}
-      className="relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
+      className="nokey relative flex shrink-0 flex-col items-start border-r-2 bg-neutral-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-400 xl:max-h-full"
       style={{
         ...(isMounted && isXL ? { width: editorWidth ?? DEFAULT_WIDTH } : { width: '100%' }),
       }}
