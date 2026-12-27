@@ -19,7 +19,19 @@ const { plugins: _jsxA11yPlugins, ...jsxA11yStrictRules } = jsxA11y.flatConfigs.
 export default tseslint.config(
   {
     // config with just ignores is the replacement for `.eslintignore`
-    ignores: ['**/build/**', '**/dist/**', 'eslint.config.mjs', '**.next/**', 'postcss.config.mjs'],
+    ignores: [
+      '**/build/**',
+      '**/dist/**',
+      'eslint.config.mjs',
+      '**.next/**',
+      'postcss.config.mjs',
+      // generated vendored Prisma WASM glue — do not lint generated code (scripts/vendor-glue.mjs)
+      'src/shared/lib/prismaWasm/prisma-schema-wasm.js',
+      // Node build scripts — .mjs outside the TS project (same reason as the config files above)
+      'scripts/**/*.mjs',
+      // untracked research spike — a self-contained Vite sub-project with its own ESLint config
+      'prisma-wasm-test/**',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],
