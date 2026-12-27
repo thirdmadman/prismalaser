@@ -1,30 +1,12 @@
-'use client';
-
-import Image from 'next/image';
-
 import { selectTheme, setTheme } from '@/app/features/configs/configsSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 
 const darkModeImage = (
-  <Image
-    src="/img/svg/icons/icon-dark-mode.svg"
-    width="24"
-    height="24"
-    alt="dark"
-    className="min-w-6  cursor-pointer"
-    suppressHydrationWarning
-  />
+  <img src="/img/svg/icons/icon-dark-mode.svg" width="24" height="24" alt="dark" className="min-w-6  cursor-pointer" />
 );
 
 const lightModeImage = (
-  <Image
-    src="/img/svg/icons/icon-light-mode.svg"
-    width="24"
-    height="24"
-    alt="light"
-    className="min-w-6 cursor-pointer"
-    suppressHydrationWarning
-  />
+  <img src="/img/svg/icons/icon-light-mode.svg" width="24" height="24" alt="light" className="min-w-6 cursor-pointer" />
 );
 
 export function ThemeSwitch() {

@@ -8,13 +8,6 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import importPlugin from 'eslint-plugin-import';
 import sortExports from 'eslint-plugin-sort-exports';
-import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
-import nextTypescript from 'eslint-config-next/typescript';
-
-// eslint-config-next@16 registers the jsx-a11y plugin itself (different module
-// instance); redefining a plugin with another object throws
-// "Cannot redefine plugin", so merge only the strict preset's rules.
-const { plugins: _jsxA11yPlugins, ...jsxA11yStrictRules } = jsxA11y.flatConfigs.strict;
 
 export default tseslint.config(
   {
@@ -23,7 +16,6 @@ export default tseslint.config(
       '**/build/**',
       '**/dist/**',
       'eslint.config.mjs',
-      '**.next/**',
       'postcss.config.mjs',
       // generated vendored Prisma WASM glue — do not lint generated code (scripts/vendor-glue.mjs)
       'src/shared/lib/prismaWasm/prisma-schema-wasm.js',
@@ -41,8 +33,6 @@ export default tseslint.config(
     files: ['**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
-  ...nextCoreWebVitals,
-  ...nextTypescript,
   eslint.configs.recommended,
   tseslint.configs.recommended,
   tseslint.configs.eslintRecommended,
@@ -51,7 +41,7 @@ export default tseslint.config(
   reactPlugin.configs.flat.recommended,
   reactPlugin.configs.flat['jsx-runtime'],
   reactRefresh.configs.recommended,
-  jsxA11yStrictRules,
+  jsxA11y.flatConfigs.strict,
   // needs to be at the bottom to override any other rules
   prettierConfig,
   eslintPluginPrettierRecommended,

@@ -6,7 +6,6 @@ import fileIcon from '@iconify/icons-gg/file';
 import menu from '@iconify/icons-gg/menu';
 import optionsIcon from '@iconify/icons-gg/options';
 import { Icon } from '@iconify/react';
-import Image from 'next/image';
 
 import AboutPanel from './AboutPanel';
 import FilePanel from './FilePanel';
@@ -52,7 +51,7 @@ export default function EditorTopMenu() {
     >
       <div className="w-full flex justify-between xl:justify-start gap-5 flex-wrap xl:flex-nowrap">
         <div className="flex items-center gap-4">
-          <Image src="/img/logo.svg" alt="Prismalaser" width={24} height={32} />
+          <img src="/img/logo.svg" alt="Prismalaser" width={24} height={32} />
         </div>
         <div className="hidden xl:flex items-center gap-2 w-full">
           {menuItems.map((item) => (

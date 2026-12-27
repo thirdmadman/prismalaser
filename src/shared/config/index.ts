@@ -39,5 +39,4 @@ export const VIEWPORT_STORAGE_KEY = 'Prismalaser.viewport';
 
 export const defaultSchemaFileName = 'schema.prisma';
 
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-export const isDevEnvironment = process?.env.NODE_ENV === 'development';
+export const isDevEnvironment = import.meta.env.DEV;

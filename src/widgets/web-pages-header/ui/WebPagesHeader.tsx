@@ -1,9 +1,5 @@
-'use client';
-
 import { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, useLocation } from 'react-router';
 
 import BurgerMenuButton from './BurgerMenuButton';
 import { ThemeSwitch } from '@/shared/ui/theme-switch/ThemeSwitch';
@@ -15,15 +11,15 @@ const HEADER_MENU_LINKS = [
 
 export default function WebPagesHeader() {
   const [isMenuOpened, setIsMenuOpened] = useState(false);
-  const pathname = usePathname();
+  const { pathname } = useLocation();
 
   return (
     <header className="fixed w-full z-10">
       <nav className="flex justify-center items-center w-full min-h-16 bg-gray-100 border-gray-200 px-4 lg:px-6 py-2.5 bg-white dark:bg-neutral-900">
         <div className="max-w-screen-xl w-full h-full flex justify-between items-center flex-wrap">
-          <Link href="/" className="flex items-center">
+          <Link to="/" className="flex items-center">
             <div className="flex items-center gap-2">
-              <Image src="/img/logo.svg" alt="Prismalaser" width={32} height={32} />
+              <img src="/img/logo.svg" alt="Prismalaser" width={32} height={32} />
               <span className="self-center text-xl font-semibold whitespace-nowrap dark:text-white">Prismalaser</span>
             </div>
           </Link>
@@ -47,7 +43,7 @@ export default function WebPagesHeader() {
               {HEADER_MENU_LINKS.map((el) => (
                 <li key={el.name}>
                   <Link
-                    href={el.href}
+                    to={el.href}
                     className={
                       el.href === pathname
                         ? 'block py-2 pr-4 pl-3 text-white rounded bg-primary-700 lg:bg-transparent lg:text-primary-700 lg:p-0 dark:text-white'

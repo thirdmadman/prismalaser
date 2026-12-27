@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import closeIcon from '@iconify/icons-gg/close-o';
 import { Icon } from '@iconify/react';
@@ -77,7 +75,6 @@ export default function SchemaEditor() {
     }
 
     dispatch(setText(decompressedString ?? storedText ?? ''));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
