@@ -17,6 +17,18 @@ interface IModelNodeProps {
 export default function ModelNode({ data }: IModelNodeProps) {
   const tableRows = data.columns.map((col) => <ModelNodeTableRow data={data} sourceTableColumn={col} key={col.name} />);
   const documentation = stripSchemaMarkers(data.documentation);
+  // Table-level attributes worth surfacing: multi-schema, composite @@id and
+  // @@unique([...]) — plain @@map already shows in the header next to the name.
+  const modelFacts: Array<string> = [];
+  if (data.schemaName) {
+    modelFacts.push(`@schema(${data.schemaName})`);
+  }
+  if (data.primaryKey && data.primaryKey.fields.length > 1) {
+    modelFacts.push(`@@id(${data.primaryKey.fields.join(', ')})`);
+  }
+  for (const uniqueIndex of data.uniqueIndexes ?? []) {
+    modelFacts.push(`@@unique([${uniqueIndex.fields.join(', ')}])`);
+  }
   const searchQuery = useAppSelector(selectSearchQuery);
   const searchActiveId = useAppSelector(selectSearchActiveId);
   const isHit = searchQuery !== '' && nodeDataMatchesQuery(data, searchQuery);
@@ -28,38 +40,38 @@ export default function ModelNode({ data }: IModelNodeProps) {
         : '';
 
   return (
-    <table
-      className={cc([
-        'font-sans bg-white border-2 border-separate border-black dark:border-white rounded-lg bg-white dark:bg-neutral-800 text-gray-800 dark:text-gray-200',
-        highlightClass,
-      ])}
-      style={{ minWidth: 200, maxWidth: 500, borderSpacing: 0 }}
-    >
-      <thead title={documentation} className={cc([styles.head, 'drag-handle__custom'])}>
-        <tr>
-          <th
-            className="p-2 font-extrabold bg-neutral-200 dark:bg-neutral-900 border-b-2 border-black dark:border-white rounded-t-md"
-            colSpan={4}
-          >
-            {data.name}
-            {!!data.dbName && <span className="font-mono font-normal">&nbsp;({data.dbName})</span>}
-          </th>
-        </tr>
-      </thead>
-      {documentation && (
-        <tbody>
+    <div className={cc([styles.card, 'node-card', highlightClass])} style={{ minWidth: 200, maxWidth: 500 }}>
+      <table className="w-full font-sans text-gray-800 dark:text-gray-200" style={{ borderSpacing: 0 }}>
+        <thead title={documentation} className={cc([styles.head, 'drag-handle__custom'])}>
           <tr>
-            <td colSpan={4} className="nodrag cursor-auto bg-gray-100 p-2 dark:bg-neutral-900/50">
-              {/* line-clamp must sit on a block child, not the table-cell: on a
-                  td it leaks a half-clipped overflow line instead of hiding it. */}
-              <div className="line-clamp-2 whitespace-pre-line text-xs text-gray-500 dark:text-gray-400">
-                {documentation}
-              </div>
-            </td>
+            <th className={cc([styles.headMetrics, styles.headModel])} colSpan={4}>
+              {data.name}
+              {!!data.dbName && <span className="font-mono font-normal">&nbsp;({data.dbName})</span>}
+            </th>
           </tr>
-        </tbody>
-      )}
-      <tbody className="nodrag cursor-auto">{tableRows}</tbody>
-    </table>
+        </thead>
+        {documentation && (
+          <tbody>
+            <tr>
+              <td colSpan={4} className={cc([styles.docBand, 'nodrag cursor-auto'])}>
+                {/* line-clamp must sit on a block child, not the table-cell: on a
+                  td it leaks a half-clipped overflow line instead of hiding it. */}
+                <div className="line-clamp-2 whitespace-pre-line">{documentation}</div>
+              </td>
+            </tr>
+          </tbody>
+        )}
+        {modelFacts.length > 0 && (
+          <tbody>
+            <tr>
+              <td colSpan={4} className={cc([styles.modelFacts, 'nodrag cursor-auto'])}>
+                {modelFacts.join(' · ')}
+              </td>
+            </tr>
+          </tbody>
+        )}
+        <tbody className="nodrag cursor-auto">{tableRows}</tbody>
+      </table>
+    </div>
   );
 }

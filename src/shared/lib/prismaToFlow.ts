@@ -1,4 +1,4 @@
-import { count, groupBy, pick } from 'ramda';
+import { count, pick } from 'ramda';
 
 import type {
   DMMFToElementsResult,
@@ -159,9 +159,12 @@ const getModelRelations = ({ models }: DMMF.Datamodel): Record<string, IGotModel
           name: generateImplicitManyToManyModelNodeId(curr.name),
           field: { name: virtualLetter, type: field.tableName },
         },
-        // Reuse current field straight up because they're always `target`.
+        // The first participant's field carries the direct m-n edge's source
+        // handle, the second one its target handle — otherwise both cards
+        // would only expose target-type handles and the direct edge could
+        // never resolve a path (label-only edge).
         fields: [
-          field,
+          { ...field, side: i === 0 ? 'source' : 'target' },
           {
             name: virtualLetter,
             tableName: generateImplicitManyToManyModelNodeId(curr.name),
@@ -225,7 +228,23 @@ const relationsToEdges = (
     result = result.concat(edges);
   }
 
+  const mnpairs = new Map<string, Array<{ table: string; relationName: string; column: string }>>();
+
   for (const relation of Object.values(modelRelations)) {
+    if (relation.virtual) {
+      // Implicit many-to-many: the join table stays internal — remember its
+      // participants and connect the two models directly after the loop.
+      const joinId = relation.virtual.name;
+      const participants = mnpairs.get(joinId) ?? [];
+      for (const field of relation.fields) {
+        if (field.tableName !== joinId && !participants.some((p) => p.table === field.tableName)) {
+          participants.push({ table: field.tableName, relationName: relation.name, column: field.name });
+        }
+      }
+      mnpairs.set(joinId, participants);
+      continue;
+    }
+
     const base = {
       id: `edge-${relation.name}`,
       type: 'relation',
@@ -234,14 +253,10 @@ const relationsToEdges = (
     };
 
     const source = relation.fields.find((f) => f.side === 'source');
-    let target = relation.fields.find((f) => f.side === 'target');
+    const target = relation.fields.find((f) => f.side === 'target');
 
     if (!source) {
       throw new Error('Invalid source');
-    }
-
-    if (!target && relation.virtual) {
-      target = relation.fields.find((field) => field.tableName === relation.virtual?.name);
     }
 
     if (!target) {
@@ -260,6 +275,25 @@ const relationsToEdges = (
     });
   }
 
+  // Direct m-n edges for the implicit many-to-many relations, replacing the
+  // old join-table nodes that used to carry them.
+  for (const [joinId, participants] of mnpairs) {
+    if (participants.length !== 2) {
+      continue;
+    }
+    const [first, second] = participants;
+    result.push({
+      id: `edge-${joinId}`,
+      type: 'relation',
+      label: joinId.replace(/^_/, ''),
+      data: { relationType: 'm-n' },
+      source: first.table,
+      sourceHandle: generateRelationEdgeSourceHandleId(first.table, first.relationName, first.column),
+      target: second.table,
+      targetHandle: generateRelationEdgeTargetHandleId(second.table, second.relationName, second.column),
+    });
+  }
+
   return result;
 };
 
@@ -271,7 +305,8 @@ const generateNodes = ({ enums, models }: DMMF.Datamodel, relations: Record<stri
   let nodes = [] as Array<TCustomNodeData>;
 
   nodes = nodes.concat(generateModelNodes(models, relations));
-  nodes = nodes.concat(generateImplicitModelNodes(relations));
+  // Implicit many-to-many join tables are an internal Prisma artifact: they
+  // are not rendered as nodes. Their relations draw as direct m-n edges.
   nodes = nodes.concat(generateEnumNodes(enums));
 
   return nodes;
@@ -290,110 +325,97 @@ const generateEnumNodes = (enums: ReadonlyArray<DMMF.DatamodelEnum>) => {
 };
 
 const generateModelNodes = (models: ReadonlyArray<DMMF.Model>, relations: Record<string, IGotModelRelations>) => {
-  const data: Array<IModelNodeData> = models.map(({ name, dbName, documentation, fields }) => {
-    const columns: Array<IModelNodeDataColumn> = fields.map((f) => {
-      // `isList` and `isRequired` are mutually exclusive as per the spec
-      const displayType = f.type + (f.isList ? '[]' : !f.isRequired ? '?' : '');
-      let defaultValue: string | null = null;
+  const data: Array<IModelNodeData> = models.map(
+    ({ name, dbName, schema, primaryKey, uniqueIndexes, documentation, fields }) => {
+      const columns: Array<IModelNodeDataColumn> = fields.map((f) => {
+        // `isList` and `isRequired` are mutually exclusive as per the spec
+        const displayType = f.type + (f.isList ? '[]' : !f.isRequired ? '?' : '');
+        let defaultValue: string | null = null;
 
-      if (f.hasDefaultValue && f.default !== undefined)
-        if (typeof f.default === 'object' && 'name' in f.default)
-          // Column has a function style default
-          defaultValue = `${f.default.name}(${f.default.args.map((arg) => JSON.stringify(arg)).join(',')})`;
-        // Enums only have a scalar as default value
-        else if (f.kind === 'enum') defaultValue = f.default.toString();
-        else defaultValue = JSON.stringify(f.default);
+        if (f.hasDefaultValue && f.default !== undefined)
+          if (typeof f.default === 'object' && 'name' in f.default)
+            // Column has a function style default
+            defaultValue = `${f.default.name}(${f.default.args.map((arg) => JSON.stringify(arg)).join(',')})`;
+          // Enums only have a scalar as default value
+          else if (f.kind === 'enum') defaultValue = f.default.toString();
+          else defaultValue = JSON.stringify(f.default);
 
-      let relationData: IModelRelationData | null = null;
+        let relationData: IModelRelationData | null = null;
 
-      if (f.relationName) {
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        const relData = relations[f.relationName] || relations[generateVirtualTableName(f.relationName, name)];
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        const thisRel = relData?.fields.find((g) => g.name === f.name && g.tableName === name);
+        if (f.relationName) {
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          const relData = relations[f.relationName] || relations[generateVirtualTableName(f.relationName, name)];
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          const thisRel = relData?.fields.find((g) => g.name === f.name && g.tableName === name);
 
-        const relationSide = thisRel?.side ?? null;
+          const relationSide = thisRel?.side ?? null;
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (!relData || !relationSide) {
-          throw new Error(`Relation ${f.relationName ?? 'unknown'} not found`);
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          if (!relData || !relationSide) {
+            throw new Error(`Relation ${f.relationName ?? 'unknown'} not found`);
+          }
+
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          relationData = relData
+            ? {
+                name: relData.name,
+                type: relData.type,
+                side: relationSide,
+                onDelete: f.relationOnDelete ?? null,
+                onUpdate: f.relationOnUpdate ?? null,
+                // DMMF arrays are readonly; copy into mutable ones for our types.
+                fromFields: f.relationFromFields ? [...f.relationFromFields] : null,
+                toFields: f.relationToFields ? [...f.relationToFields] : null,
+              }
+            : null;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        relationData = relData
-          ? {
-              name: relData.name,
-              type: relData.type,
-              side: relationSide,
-            }
+        // `@db.VarChar(191)` arrives as ['VarChar', ['191']] — flatten to display form.
+        const nativeType = f.nativeType
+          ? `${f.nativeType[0]}${f.nativeType[1].length ? `(${f.nativeType[1].join(', ')})` : ''}`
           : null;
-      }
 
-      return {
-        ...pick(['name', 'kind', 'documentation', 'isList', 'isRequired', 'type'], f),
-        displayType,
-        defaultValue,
-        relationData,
+        return {
+          ...pick(
+            [
+              'name',
+              'kind',
+              'documentation',
+              'isList',
+              'isRequired',
+              'isId',
+              'isUnique',
+              'isReadOnly',
+              'isGenerated',
+              'isUpdatedAt',
+              'dbName',
+              'type',
+            ],
+            f
+          ),
+          displayType,
+          defaultValue,
+          nativeType,
+          relationData,
+        };
+      });
+
+      const modelNodeData: IModelNodeData = {
+        type: 'model',
+        name,
+        dbName,
+        schemaName: schema,
+        primaryKey: primaryKey ? { name: primaryKey.name, fields: [...primaryKey.fields] } : null,
+        uniqueIndexes: uniqueIndexes.map((ui) => ({ name: ui.name, fields: [...ui.fields] })),
+        documentation,
+        columns,
       };
-    });
 
-    const modelNodeData: IModelNodeData = {
-      type: 'model',
-      name,
-      dbName,
-      documentation,
-      columns,
-    };
-
-    return modelNodeData;
-  });
-
-  return data;
-};
-
-/**
- * Generates intermediary tables to represent how implicit many-to-many
- * relationships work under the hood (mostly because I'm too lazy to distinguish
- * between implicit and explicit).
- */
-const generateImplicitModelNodes = (relations: Record<string, IGotModelRelations>) => {
-  const hasVirtuals = Object.values(relations).filter((rel) => rel.virtual);
-
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const grouped = Object.values(groupBy((rel) => rel.virtual!.name, hasVirtuals)).map(
-    (rel: Array<IGotModelRelations> | undefined) => {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const fields = rel!.map((r) => r.virtual!.field);
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      return { relationName: rel![0].dbName!, fields };
+      return modelNodeData;
     }
   );
 
-  const implicitModelNodes: Array<IModelNodeData> = Object.entries(grouped).map(([name, { relationName, fields }]) => {
-    const columns: Array<IModelNodeDataColumn> = fields.map((col, i) => ({
-      name: letters[i],
-      kind: 'scalar',
-      isList: false,
-      isRequired: true,
-      defaultValue: null,
-      type: col.type,
-      displayType: col.type,
-      relationData: {
-        name: generateVirtualTableName(relationName, col.type),
-        side: 'source',
-        type: '1-n',
-      },
-    }));
-
-    return {
-      type: 'model',
-      name,
-      dbName: null,
-      columns,
-    };
-  });
-
-  return implicitModelNodes;
+  return data;
 };
 
 /**

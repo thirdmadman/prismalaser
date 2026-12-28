@@ -1,11 +1,32 @@
-.react-flow__node.selected table {
-  border: 2px solid #007bff;
-  box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+/* State ladder, each step visibly stronger (shadow/color only — the border
+   width never changes, so content never shifts):
+   rest → hover → selected → selected+hover. */
+.react-flow__node .node-card:hover {
+  border-color: rgb(0 123 255 / 0.5);
+  box-shadow: 0 0 10px rgb(0 123 255 / 0.35);
+  transition: all 0.2s;
 }
 
-.react-flow__node table:hover {
-  box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
-  transition: all 0.2s;
+/* A node hosting an open popover must stack above its siblings: every node is
+   a transformed stacking context, so otherwise later siblings (opaque cards)
+   paint over the popover wherever it spills outside the parent card. */
+.react-flow__node:has(.node-popover) {
+  z-index: 50 !important;
+}
+
+.react-flow__node.selected .node-card {
+  border-color: #007bff;
+  box-shadow:
+    0 0 0 1px #007bff,
+    0 0 10px rgb(0 123 255 / 0.5);
+}
+
+/* Hovering a selected node thickens the ring on top of the selection. */
+.react-flow__node.selected .node-card:hover {
+  border-color: #007bff;
+  box-shadow:
+    0 0 0 2px #007bff,
+    0 0 14px rgb(0 123 255 / 0.6);
 }
 
 .react-flow__edge.selected .react-flow__edge-path .react-flow__edge-interaction {

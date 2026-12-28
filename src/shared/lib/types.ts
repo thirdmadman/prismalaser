@@ -12,6 +12,10 @@ export interface IModelRelationData extends Record<string, unknown> {
   side: TRelationSide;
   type: TRelationType;
   name: string;
+  onDelete?: string | null;
+  onUpdate?: string | null;
+  fromFields?: Array<string> | null;
+  toFields?: Array<string> | null;
 }
 
 export interface IEnumNodeData extends Record<string, unknown> {
@@ -30,6 +34,15 @@ export interface IModelNodeDataColumn {
   documentation?: string;
   isList: boolean;
   isRequired: boolean;
+  isId: boolean;
+  isUnique: boolean;
+  isReadOnly?: boolean;
+  isGenerated?: boolean;
+  isUpdatedAt?: boolean;
+  /** Formatted native DB type behind `@db.*`, e.g. `VarChar(191)`. */
+  nativeType?: string | null;
+  /** Column name renamed via `@map`, when present. */
+  dbName?: string | null;
   defaultValue?: string | null;
   relationData: IModelRelationData | null;
 }
@@ -38,6 +51,9 @@ export interface IModelNodeData extends Record<string, unknown> {
   type: 'model';
   name: string;
   dbName?: string | null;
+  schemaName?: string | null;
+  primaryKey?: { name: string | null; fields: Array<string> } | null;
+  uniqueIndexes?: Array<{ name?: string; fields: Array<string> }>;
   documentation?: string;
   columns: Array<IModelNodeDataColumn>;
 }
