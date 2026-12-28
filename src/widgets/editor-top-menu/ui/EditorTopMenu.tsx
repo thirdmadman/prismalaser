@@ -48,14 +48,24 @@ export default function EditorTopMenu() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      if (!dropdownRef?.current) {
+      if (!active) {
         return;
       }
 
-      const { target } = event;
+      const target = event.target as Element | null;
 
-      if (target && !dropdownRef.current.contains(target as Node) && active) {
+      if (!target?.closest) {
+        return;
+      }
+
+      // The trigger buttons toggle/switch menus via their own onClick; closing
+      // on their mousedown would make the trigger re-open the menu it just
+      // closed. Everything else outside the panel closes it.
+      if (target.closest('button[data-menu-trigger]')) {
+        return;
+      }
+
+      if (!dropdownRef.current?.contains(target)) {
         setActive(null);
       }
     };
@@ -68,10 +78,7 @@ export default function EditorTopMenu() {
   }, [active]);
 
   return (
-    <nav
-      className="fixed z-10 flex items-center w-full h-17 xl:h-13 px-6 xl:px-4 py-3 items-center bg-neutral-100 dark:bg-neutral-800 text-gray-600 dark:text-gray-200"
-      ref={dropdownRef}
-    >
+    <nav className="fixed z-10 flex items-center w-full h-17 xl:h-13 px-6 xl:px-4 py-3 items-center bg-neutral-100 dark:bg-neutral-800 text-gray-600 dark:text-gray-200">
       <div className="w-full flex justify-between xl:justify-start gap-5 flex-wrap xl:flex-nowrap">
         <div className="flex items-center gap-4">
           <img src="/img/logo.svg" alt="Prismalaser" width={24} height={32} />
@@ -81,6 +88,7 @@ export default function EditorTopMenu() {
             <div className="relative" key={item.id}>
               <button
                 className={`flex items-center px-2 py-1 gap-1 text-sm rounded-md hover:bg-neutral-300 dark:hover:bg-neutral-600 transition ${active === item.id ? 'bg-neutral-300 dark:bg-neutral-600' : ''}`}
+                data-menu-trigger={item.id}
                 onClick={() => {
                   setActive((value) => (value !== null && value === item.id ? null : item.id));
                 }}
@@ -90,7 +98,10 @@ export default function EditorTopMenu() {
                 {item.label}
               </button>
               {active && active === item.id && (
-                <div className="absolute z-10 mt-2 w-56 px-6 py-3 gap-1 origin-top-right rounded-md bg-neutral-100 dark:bg-neutral-900 text-sm transition shadow-lg dark:shadow-neutral-600/50 ring-1 ring-black/5 dark:ring-white/5 transition focus:outline-hidden data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in">
+                <div
+                  ref={dropdownRef}
+                  className="absolute z-10 mt-2 w-56 px-6 py-3 gap-1 origin-top-right rounded-md bg-neutral-100 dark:bg-neutral-900 text-sm transition shadow-lg dark:shadow-neutral-600/50 ring-1 ring-black/5 dark:ring-white/5 transition focus:outline-hidden data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                >
                   {item.submenu}
                 </div>
               )}
