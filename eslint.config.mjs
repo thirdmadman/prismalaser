@@ -84,9 +84,13 @@ export default tseslint.config(
         {
           commonjs: true,
           amd: true,
+          // `?worker` is a Vite compile-time query, not a resolvable file path.
+          ignore: ['\\?worker$'],
         },
       ],
-      'import/no-namespace': ['error', { ignore: ['*.ext'] }],
+      // monaco-editor exports a single namespace object; `import * as` is the
+      // documented way to obtain it (needed for loader.config({ monaco })).
+      'import/no-namespace': ['error', { ignore: ['*.ext', 'monaco-editor'] }],
       'import/newline-after-import': 'error',
       'import/no-duplicates': 'error',
       'import/order': [

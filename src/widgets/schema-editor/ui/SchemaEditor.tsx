@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import closeIcon from '@iconify/icons-gg/close-o';
 import { Icon } from '@iconify/react';
 import LZString from 'lz-string';
 import { useLocalStorage } from 'react-use';
 
-import { EditorView } from './EditorView';
 import { ResizeHandle } from './ResizeHandle';
 import { selectSchemaEditorWidth, setSchemaEditorWidth } from '@/app/features/configs/configsSlice';
 import { selectStatus, selectText, setFileName, setText } from '@/app/features/editor/editorSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { INITIAL_PLACEHOLDER_SCHEMA } from '@/shared/config';
+
+// Lazy-loaded together with the self-hosted monaco bundle (./monacoSetup) so
+// the editor chunk stays out of the initial bundle.
+const EditorView = lazy(() => import('./EditorView'));
 
 const MIN_WIDTH = 250;
 const MAX_WIDTH = 1200;
@@ -126,7 +129,15 @@ export default function SchemaEditor() {
         });
       }}
     >
-      <EditorView value={sourceText} />
+      <Suspense
+        fallback={
+          <div className="flex h-[100dvh] w-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+            Loading editor…
+          </div>
+        }
+      >
+        <EditorView value={sourceText} />
+      </Suspense>
 
       {isXL && (
         <div className="hidden xl:block">

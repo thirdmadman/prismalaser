@@ -19,8 +19,11 @@ Licensed GPL-3.0.
 - Redux Toolkit (slices + listener middleware) via react-redux
 - `@xyflow/react` (React Flow 13) for the graph; `elkjs` for auto-layout
 - `@monaco-editor/react` with a custom Prisma grammar (`src/shared/lib/monacoPrismaLanguage.ts`);
-  default CDN loader — Monaco + workers come from the CDN at runtime (status quo from before
-  the migration; self-hosting is a future hardening item, MIGRATION-PLAN Q4 / Phase 4)
+  Monaco is **self-hosted** (Phase 4): `src/widgets/schema-editor/ui/monacoSetup.ts` feeds the
+  bundled `monaco-editor` package to `loader.config` and wires the base editor worker via
+  Vite's `?worker` import — no CDN at runtime. `EditorView` is lazy-loaded, so monaco + worker
+  ship as their own content-hashed chunks, off the initial bundle. Note: monaco-editor ≥ 0.53
+  takes Chromium text input through the EditContext API — see the `nokey` gotcha below.
 - Prisma schema engine, client-side: `@prisma/prisma-schema-wasm` (exact-pinned devDep) is
   vendored by `scripts/vendor-glue.mjs` into a browser ESM glue
   (`src/shared/lib/prismaWasm/prisma-schema-wasm.js`) + wasm binary
