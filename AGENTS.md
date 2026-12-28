@@ -186,6 +186,23 @@ Layers import downward only: `app → pages → widgets → features → shared`
   Chromium types through the EditContext API (`div.native-edit-context`) — without `.nokey`,
   React Flow `preventDefault`s Space and the editor swallows every typed space (upstream
   xyflow#5037; Firefox/Safari unaffected — no EditContext).
+- PWA: `vite-plugin-pwa` (generateSW mode, `registerType: 'autoUpdate'`, registered in
+  `src/main.tsx` via `virtual:pwa-register`; no service worker in dev — plugin default).
+  The wasm binary is deliberately EXCLUDED from the precache (`workbox.globPatterns`
+  omits `.wasm`; a runtime NetworkFirst route caches it instead) because nginx serves
+  `/prisma_schema_build_bg.wasm` with a one-year non-immutable cache and a precached
+  snapshot could outlive a release (stale binary against fresh glue). A fresh SW
+  controls pages only after the next navigation, so the wasm cache warms on the
+  second load. `nginx.conf`
+  serves `sw.js`, `workbox-*.js` and `manifest.webmanifest` with `Cache-Control:
+  no-cache`. Manifest icons are raster PNGs generated from the brand logo
+  (`npx pwa-assets-generator -p minimal public/img/logo.svg` → `public/img/pwa-*.png`,
+  maskable + apple-touch-icon) because Chromium's install criteria want raster
+  icons; rerun that command after logo changes. The File menu shows an
+  "Install app" row (`InstallAppButton`) only when `beforeinstallprompt`
+  fires — never on the dev server (no service worker there by design) and
+  never in Electron-based browsers; verify installability in real Chrome/Edge
+  against a production build.
 - Docker: the builder runs `node:22-alpine` (Node 20 is EOL; Prisma 7 and ESLint 10 both
   require ≥ 20.19) and MUST keep devDeps (`npm ci` without `--omit=dev` — vendor + build
   need them; never set `NODE_ENV=production` in the builder). The runner is `nginx:alpine`

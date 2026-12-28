@@ -13,6 +13,12 @@ export interface IEditorSliceState {
   dmmf: DMMF.Datamodel | null;
   status: 'idle' | 'loading' | 'failed';
   isEditorOpened: boolean;
+  /**
+   * Bumped by the problems panel when the user clicks an error; the editor
+   * view consumes it to jump to the offending line. The nonce makes repeated
+   * clicks on the same row re-trigger the jump.
+   */
+  revealRequest: { line: number; nonce: number } | null;
 }
 
 const initialState: IEditorSliceState = {
@@ -22,6 +28,7 @@ const initialState: IEditorSliceState = {
   dmmf: null,
   status: 'idle',
   isEditorOpened: true,
+  revealRequest: null,
 };
 
 // If you are not using async thunks you can use the standalone `createSlice`.
@@ -40,6 +47,9 @@ export const editorSlice = createAppSlice({
     }),
     setSchemaErrors: create.reducer((state, action: PayloadAction<Array<ISchemaError>>) => {
       state.schemaErrors = action.payload;
+    }),
+    requestReveal: create.reducer((state, action: PayloadAction<number>) => {
+      state.revealRequest = { line: action.payload, nonce: (state.revealRequest?.nonce ?? 0) + 1 };
     }),
     setDmmf: create.reducer((state, action: PayloadAction<DMMF.Datamodel>) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
@@ -125,6 +135,7 @@ export const editorSlice = createAppSlice({
     selectSchemaErrors: (editor) => editor.schemaErrors,
     selectDmmf: (editor) => editor.dmmf,
     selectIsEditorOpened: (editor) => editor.isEditorOpened,
+    selectRevealRequest: (editor) => editor.revealRequest,
   },
 });
 
@@ -138,6 +149,14 @@ export const {
   setIsEditorOpened,
   clearStoredData,
   insertPositionComments,
+  requestReveal,
 } = editorSlice.actions;
-export const { selectFileName, selectStatus, selectText, selectSchemaErrors, selectDmmf, selectIsEditorOpened } =
-  editorSlice.selectors;
+export const {
+  selectFileName,
+  selectStatus,
+  selectText,
+  selectSchemaErrors,
+  selectDmmf,
+  selectIsEditorOpened,
+  selectRevealRequest,
+} = editorSlice.selectors;

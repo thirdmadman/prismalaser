@@ -7,6 +7,7 @@ import {
   generateRelationEdgeSourceHandleId,
   generateRelationEdgeTargetHandleId,
 } from '@/shared/lib/prismaToFlow';
+import { stripSchemaMarkers } from '@/shared/lib/schemaDocumentation';
 import type { IModelNodeData, IModelNodeDataColumn } from '@/shared/lib/types';
 
 import styles from './Node.module.scss';
@@ -94,7 +95,11 @@ export function ModelNodeTableRow({ data, sourceTableColumn }: IModelNodeTableRo
   const isContainsKeywords = sourceTableColumn.defaultValue?.match(/\(.*\)/);
 
   return (
-    <tr key={sourceTableColumn.name} className={cc([styles.fieldsTableRow])} title={sourceTableColumn.documentation}>
+    <tr
+      key={sourceTableColumn.name}
+      className={cc([styles.fieldsTableRow])}
+      title={stripSchemaMarkers(sourceTableColumn.documentation)}
+    >
       <td className="font-mono font-semibold border-t-2 border-r-2 border-gray-300 text-[#0e107e] dark:text-[#76a2c0]">
         <button
           type="button"

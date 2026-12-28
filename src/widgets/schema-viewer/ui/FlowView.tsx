@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import doubleChevronLeft from '@iconify/icons-gg/chevron-double-left';
 import doubleChevronRight from '@iconify/icons-gg/chevron-double-right';
 import listTree from '@iconify/icons-gg/list-tree';
@@ -26,6 +26,8 @@ import EnumNode from './EnumNode';
 import Markers from './Markers';
 import ModelNode from './ModelNode';
 import RelationEdge from './RelationEdge';
+import SearchBox from './SearchBox';
+import { filterMatchingNodeIds } from '../lib/searchMatches';
 import { updateSchemaStringByChanges } from '../lib/updateSchemaStringByChanges';
 import type { DMMF } from '@prisma/generator-helper';
 import { selectIsMiniMapVisible } from '@/app/features/configs/configsSlice';
@@ -41,9 +43,14 @@ import {
   selectEdges,
   selectIsSetFitViewNeeded,
   selectNodes,
+  selectSearchActiveIndex,
+  selectSearchQuery,
   setIsFirstSchemaRender,
   setIsSetFitViewNeeded,
   setNodes,
+  setSearchActiveId,
+  setSearchActiveIndex,
+  setSearchQuery,
   setViewport,
 } from '@/app/features/flowView/flowViewSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -192,6 +199,48 @@ export function FlowView() {
 
   const isBiggerThanXl = useMediaQuery('(min-width: 80rem)');
 
+  // Diagram search state lives in the flowView slice; the node components
+  // derive their own highlight rings from selectSearchQuery/selectSearchActiveId.
+  const searchQuery = useAppSelector(selectSearchQuery);
+  const searchActiveIndex = useAppSelector(selectSearchActiveIndex);
+  const searchMatches = useMemo(() => filterMatchingNodeIds(nodes, searchQuery), [nodes, searchQuery]);
+  const safeSearchIndex = searchMatches.length === 0 ? 0 : Math.min(searchActiveIndex, searchMatches.length - 1);
+  const activeSearchId = searchMatches[safeSearchIndex] ?? null;
+
+  const handleSearchQueryChange = (query: string) => {
+    dispatch(setSearchQuery(query));
+  };
+
+  const gotoPrevSearchMatch = () => {
+    if (searchMatches.length > 0) {
+      dispatch(setSearchActiveIndex((searchActiveIndex - 1 + searchMatches.length) % searchMatches.length));
+    }
+  };
+
+  const gotoNextSearchMatch = () => {
+    if (searchMatches.length > 0) {
+      dispatch(setSearchActiveIndex((searchActiveIndex + 1) % searchMatches.length));
+    }
+  };
+
+  // Publish the centered match so the node rings can pick it up (single
+  // computation point; nodes stay O(1) per render).
+  useEffect(() => {
+    dispatch(setSearchActiveId(activeSearchId));
+  }, [activeSearchId, dispatch]);
+
+  // Center the canvas on the active match. fitView with a node filter uses the
+  // store's measured dimensions (node.width is not reliably populated here).
+  useEffect(() => {
+    if (!activeSearchId) {
+      return;
+    }
+
+    fitView({ nodes: [{ id: activeSearchId }], duration: 400, padding: 0.4, maxZoom: 1 }).catch((e: unknown) => {
+      console.error(e);
+    });
+  }, [activeSearchId, fitView]);
+
   const disperseLayout = async (dmmf: DMMF.Datamodel | null, nodes: Array<TCustomNode>, edges: Array<TCustomEdge>) => {
     const layout = await getElkLayout(nodes, edges);
 
@@ -231,7 +280,15 @@ export function FlowView() {
   };
 
   return (
-    <section className={cc([styles.flowViewSection, 'dark:bg-neutral-900', 'xl:min-h-full'])}>
+    <section className={cc([styles.flowViewSection, 'relative', 'dark:bg-neutral-900', 'xl:min-h-full'])}>
+      <SearchBox
+        query={searchQuery}
+        onQueryChange={handleSearchQueryChange}
+        matchCount={searchMatches.length}
+        activeIndex={safeSearchIndex}
+        onPrev={gotoPrevSearchMatch}
+        onNext={gotoNextSearchMatch}
+      />
       <Markers />
       <ReactFlow
         nodes={nodes}

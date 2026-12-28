@@ -6,7 +6,7 @@ import { registerPrismaCompletions } from './prismaCompletions';
 import type { OnChange, OnMount } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
 import { selectTheme } from '@/app/features/configs/configsSlice';
-import { selectFileName, selectSchemaErrors, setText } from '@/app/features/editor/editorSlice';
+import { selectFileName, selectRevealRequest, selectSchemaErrors, setText } from '@/app/features/editor/editorSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { config, language } from '@/shared/lib/monacoPrismaLanguage';
 
@@ -26,6 +26,7 @@ export default function EditorView({ value }: IEditorViewProps) {
   const editorRef = useRef<IStandaloneCodeEditor | null>(null);
 
   const schemaErrors = useAppSelector(selectSchemaErrors);
+  const revealRequest = useAppSelector(selectRevealRequest);
   const theme = useAppSelector(selectTheme);
 
   useEffect(() => {
@@ -53,6 +54,24 @@ export default function EditorView({ value }: IEditorViewProps) {
       monaco.editor.setModelMarkers(model, 'prisma-validate', markers);
     }
   }, [schemaErrors]);
+
+  // The problems panel dispatches a reveal request (nonce'd so repeated clicks
+  // on the same row re-trigger); jump the cursor + viewport to that line.
+  useEffect(() => {
+    if (!revealRequest) {
+      return;
+    }
+
+    const editor = editorRef.current;
+
+    if (!editor) {
+      return;
+    }
+
+    editor.revealLineInCenter(revealRequest.line);
+    editor.setPosition({ lineNumber: revealRequest.line, column: 1 });
+    editor.focus();
+  }, [revealRequest]);
 
   const handleEditorMount: OnMount = (editorInstance) => {
     editorRef.current = editorInstance;

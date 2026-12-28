@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react';
 import { useRef } from 'react';
 
+import InstallAppButton from './InstallAppButton';
 import { MenuPanel } from './MenuPanel';
 import { MenuPanelButton } from './MenuPanelButton';
 import {
@@ -67,6 +68,7 @@ export default function FilePanel() {
       >
         Add position comments
       </MenuPanelButton>
+      <InstallAppButton />
     </MenuPanel>
   );
 }

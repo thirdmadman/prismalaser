@@ -4,9 +4,10 @@ import { Icon } from '@iconify/react';
 import LZString from 'lz-string';
 import { useLocalStorage } from 'react-use';
 
+import ProblemsPanel from './ProblemsPanel';
 import { ResizeHandle } from './ResizeHandle';
 import { selectSchemaEditorWidth, setSchemaEditorWidth } from '@/app/features/configs/configsSlice';
-import { selectStatus, selectText, setFileName, setText } from '@/app/features/editor/editorSlice';
+import { selectSchemaErrors, selectStatus, selectText, setFileName, setText } from '@/app/features/editor/editorSlice';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { INITIAL_PLACEHOLDER_SCHEMA } from '@/shared/config';
 
@@ -54,6 +55,7 @@ export default function SchemaEditor() {
   const dispatch = useAppDispatch();
   const sourceText = useAppSelector(selectText);
   const status = useAppSelector(selectStatus);
+  const schemaErrorsCount = useAppSelector(selectSchemaErrors).length;
   const editorWidth = useAppSelector(selectSchemaEditorWidth);
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -157,11 +159,13 @@ export default function SchemaEditor() {
         </div>
       )}
 
-      {status === 'failed' && (
+      {status === 'failed' && schemaErrorsCount === 0 && (
         <div className="absolute right-4 bottom-4 w-8 h-8">
           <Icon icon={closeIcon} color="#FF0000" width={32} height={32} />
         </div>
       )}
+
+      <ProblemsPanel />
 
       {status === 'loading' ? (
         <div className="absolute w-8 h-8 border-2 border-b-0 border-l-0 border-blue-500 rounded-full right-4 bottom-4 animate-spin" />

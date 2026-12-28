@@ -18,6 +18,9 @@ export interface IFlowViewSliceSliceState {
   viewport: IViewport;
   isFirstSchemaRender: boolean;
   isSetFitViewNeeded: boolean;
+  searchQuery: string;
+  searchActiveIndex: number;
+  searchActiveId: string | null;
 }
 
 const initialState: IFlowViewSliceSliceState = {
@@ -26,6 +29,9 @@ const initialState: IFlowViewSliceSliceState = {
   viewport: { x: 0, y: 0, zoom: 1 },
   isFirstSchemaRender: true,
   isSetFitViewNeeded: false,
+  searchQuery: '',
+  searchActiveIndex: 0,
+  searchActiveId: null,
 };
 
 export const flowViewSlice = createAppSlice({
@@ -70,6 +76,16 @@ export const flowViewSlice = createAppSlice({
     setIsSetFitViewNeeded: create.reducer((state, action: PayloadAction<boolean>) => {
       state.isSetFitViewNeeded = action.payload;
     }),
+    setSearchQuery: create.reducer((state, action: PayloadAction<string>) => {
+      state.searchQuery = action.payload;
+      state.searchActiveIndex = 0;
+    }),
+    setSearchActiveIndex: create.reducer((state, action: PayloadAction<number>) => {
+      state.searchActiveIndex = action.payload;
+    }),
+    setSearchActiveId: create.reducer((state, action: PayloadAction<string | null>) => {
+      state.searchActiveId = action.payload;
+    }),
   }),
   selectors: {
     selectNodes: (editor) => editor.nodes,
@@ -77,10 +93,30 @@ export const flowViewSlice = createAppSlice({
     selectViewport: (editor) => editor.viewport,
     selectIsFirstSchemaRender: (editor) => editor.isFirstSchemaRender,
     selectIsSetFitViewNeeded: (editor) => editor.isSetFitViewNeeded,
+    selectSearchQuery: (editor) => editor.searchQuery,
+    selectSearchActiveIndex: (editor) => editor.searchActiveIndex,
+    selectSearchActiveId: (editor) => editor.searchActiveId,
   },
 });
 
-export const { setViewport, setNodes, setEdges, rearrangeNodes, setIsFirstSchemaRender, setIsSetFitViewNeeded } =
-  flowViewSlice.actions;
-export const { selectNodes, selectEdges, selectViewport, selectIsFirstSchemaRender, selectIsSetFitViewNeeded } =
-  flowViewSlice.selectors;
+export const {
+  setViewport,
+  setNodes,
+  setEdges,
+  rearrangeNodes,
+  setIsFirstSchemaRender,
+  setIsSetFitViewNeeded,
+  setSearchQuery,
+  setSearchActiveIndex,
+  setSearchActiveId,
+} = flowViewSlice.actions;
+export const {
+  selectNodes,
+  selectEdges,
+  selectViewport,
+  selectIsFirstSchemaRender,
+  selectIsSetFitViewNeeded,
+  selectSearchQuery,
+  selectSearchActiveIndex,
+  selectSearchActiveId,
+} = flowViewSlice.selectors;

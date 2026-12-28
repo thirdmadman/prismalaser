@@ -20,6 +20,8 @@ export default tseslint.config(
       'postcss.config.mjs',
       // generated vendored Prisma WASM glue — do not lint generated code (scripts/vendor-glue.mjs)
       'src/shared/lib/prismaWasm/prisma-schema-wasm.js',
+      // vite-plugin-pwa dev service worker output (VITE_PWA_DEV=1)
+      'dev-dist/**',
       // Node build scripts — .mjs outside the TS project (same reason as the config files above)
       'scripts/**/*.mjs',
     ],
@@ -82,8 +84,9 @@ export default tseslint.config(
         {
           commonjs: true,
           amd: true,
-          // `?worker` is a Vite compile-time query, not a resolvable file path.
-          ignore: ['\\?worker$'],
+          // `?worker` is a Vite compile-time query and `virtual:*` a plugin
+          // module (vite-plugin-pwa) — neither is a resolvable file path.
+          ignore: ['\\?worker$', 'virtual:.*'],
         },
       ],
       // monaco-editor exports a single namespace object; `import * as` is the
