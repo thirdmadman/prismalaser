@@ -42,7 +42,7 @@ declare const prismaSchemaWasm: {
    * JSON.stringify({ textDocument: { uri }, position: { line, character } })
    * (0-based). The uri MUST be identical in both and a full `file://` URI,
    * else db.file_id(uri) does not resolve and the engine SILENTLY returns an
-   * empty CompletionList (prisma-wasm-test/HANDOFF.md §4.2). Returns the
+   * empty CompletionList. Returns the
    * CompletionList as a JSON string ({ isIncomplete, items }).
    */
   text_document_completion(schema_files: string, params: string): string;

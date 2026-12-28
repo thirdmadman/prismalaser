@@ -24,8 +24,8 @@ const KIND_MAP: Record<number, monaco.languages.CompletionItemKind> = {
  * Monaco completion provider for the custom 'prisma' language, backed by the
  * vendored WASM engine (see @/shared/lib/prismaWasm/completion). The surface is
  * intentionally narrow (referential actions, datasource property names) —
- * richer completions would need the language server's TypeScript layer
- * (prisma-wasm-test/HANDOFF.md §4.4). Callers dispose via the returned handle.
+ * richer completions would need the language server's TypeScript layer.
+ * Callers dispose via the returned handle.
  */
 export const registerPrismaCompletions = () =>
   monaco.languages.registerCompletionItemProvider('prisma', {

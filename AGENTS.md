@@ -151,10 +151,10 @@ Layers import downward only: `app → pages → widgets → features → shared`
   tracked in git so a wipe can't delete them.
 - WASM completion ships (Phase 4) but is NARROW by engine design: referential actions in
   `@relation(onDelete:/onUpdate:)` and datasource property names — richer completions live in
-  the language server's TypeScript layer (HANDOFF §4.4). `text_document_completion` follows
+  the language server's TypeScript layer. `text_document_completion` follows
   the Multiple shape and silently returns `{ isIncomplete: true, items: [] }` when the uri in
   `schema_files` does not match `params.textDocument.uri` — it never throws (the "silent-empty
-  trap", HANDOFF §4.2). `src/shared/lib/prismaWasm/completion.ts` keeps ONE uri constant for
+  trap"). `src/shared/lib/prismaWasm/completion.ts` keeps ONE uri constant for
   both sides; `npm run check:completion` guards both behaviors.
 - GTM is build-time: `VITE_GTM_ID` is inlined by Vite at build. `docker-compose.yaml` passes
   it as a build ARG (compose interpolates it from the shell or the repo-root `.env`);

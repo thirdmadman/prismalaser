@@ -16,7 +16,7 @@ export interface IEngineCompletionList {
 }
 
 /**
- * The schema uri convention (prisma-wasm-test/HANDOFF.md §4.2): `schema_files`
+ * The schema uri convention (AGENTS.md gotchas): `schema_files`
  * must be the Multiple shape `[[uri, content]]` and `params.textDocument.uri`
  * must be the SAME full `file://` URI, or the engine silently returns an empty
  * CompletionList. One constant for both sides keeps them in sync by
@@ -26,11 +26,11 @@ export const PRISMA_SCHEMA_URI = 'file:///schema.prisma';
 
 /**
  * Client-side completion via the vendored WASM engine — the narrow surface the
- * spike proved (referential actions in @relation(onDelete:/onUpdate:), datasource
- * property names; HANDOFF §4.4). `lineNumber`/`column` are 1-based Monaco
- * coordinates; the engine wants 0-based LSP positions. Connection props are
- * stripped line-preservingly first (Prisma 7 rejects `url` in schema files —
- * HANDOFF §4.3), so positions stay valid.
+ * engine offers (referential actions in @relation(onDelete:/onUpdate:), datasource
+ * property names). `lineNumber`/`column` are 1-based Monaco coordinates; the
+ * engine wants 0-based LSP positions. Connection props are stripped
+ * line-preservingly first (Prisma 7 rejects `url` in schema files), so positions
+ * stay valid.
  */
 export const getCompletions = async (
   sourceText: string,

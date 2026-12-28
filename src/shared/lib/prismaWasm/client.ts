@@ -1,7 +1,7 @@
 import prismaWasm from './prisma-schema-wasm.js';
 
 // The wasm binary is copied into public/ by scripts/vendor-glue.mjs and fetched
-// once at runtime (browser boot pattern: prisma-wasm-test/src/main.ts:207-229).
+// once at runtime; every wrapper awaits initPrismaWasm() before calling the glue.
 const WASM_URL = '/prisma_schema_build_bg.wasm';
 
 const boot = async (): Promise<void> => {

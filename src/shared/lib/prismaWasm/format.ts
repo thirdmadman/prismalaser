@@ -1,11 +1,11 @@
 import { initPrismaWasm } from './client';
 import prismaWasm from './prisma-schema-wasm.js';
 
-// Single-shape format convention (prisma-wasm-test/HANDOFF.md §4.2): glue.format
-// takes JSON.stringify(schemaText) + a DocumentFormattingParams JSON and returns
-// plain text. The uri is inert for the Single shape (there is no file to
-// resolve — compare-format.mjs uses 'file:/dev/null' with identical output), but
-// must be present; 'file:///schema.prisma' matches the spike (main.ts:38).
+// Single-shape format convention: glue.format takes JSON.stringify(schemaText) +
+// a DocumentFormattingParams JSON and returns plain text. The uri is inert for
+// the Single shape (there is no file to resolve — compare-format.mjs uses
+// 'file:/dev/null' with identical output), but must be present;
+// 'file:///schema.prisma' matches the app's editor model path.
 const FORMAT_PARAMS = JSON.stringify({
   textDocument: { uri: 'file:///schema.prisma' },
   options: { tabSize: 2, insertSpaces: true },

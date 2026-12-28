@@ -33,9 +33,9 @@ export const validateSchema = async (sourceText: string): Promise<IValidateResul
     // The wrapper's raw-message fallback (engine diagnostics without 'error: ... -->
     // schema.prisma:LINE' markers) mirrors the deleted server validate path, but
     // editorSlice stores schemaErrors as Array<ISchemaError> and EditorView maps them to
-    // Monaco markers — a bare string would crash the marker map at runtime (MIGRATION-PLAN
-    // §3 Phase 1 risk (c)). Harden at the seam: normalize the raw message to a single
-    // line-1 marker. The parity-proven wrapper itself is untouched.
+    // Monaco markers — a bare string would crash the marker map at runtime. Harden
+    // at the seam: normalize the raw message to a single line-1 marker. The
+    // parity-proven wrapper itself is untouched.
     return { isOk: false, errors: [{ reason: errors, row: '1' }] };
   }
 

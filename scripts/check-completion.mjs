@@ -1,5 +1,5 @@
-// Phase 4 guard for client-side completion (the "silent-empty trap",
-// prisma-wasm-test/HANDOFF.md §4.2): proves the vendored engine returns real
+// Phase 4 guard for client-side completion (the "silent-empty trap" documented
+// in AGENTS.md): proves the vendored engine returns real
 // items at known triggers AND that a uri mismatch yields the documented
 // empty list. Run via `npm run check:completion`.
 //
@@ -50,7 +50,7 @@ const check = (name, cond, extra = '') => {
   if (!cond) failures += 1;
 };
 
-// 1. Referential actions at an `onDelete: ` cursor (HANDOFF §4.4 trigger).
+// 1. Referential actions at an `onDelete: ` cursor (the engine's main trigger).
 const list = complete(SCHEMA, positionAfter(SCHEMA, 'onDelete: '));
 const labels = (list.items ?? []).map((item) => item.label);
 check(

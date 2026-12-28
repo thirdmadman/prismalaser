@@ -22,8 +22,6 @@ export default tseslint.config(
       'src/shared/lib/prismaWasm/prisma-schema-wasm.js',
       // Node build scripts — .mjs outside the TS project (same reason as the config files above)
       'scripts/**/*.mjs',
-      // untracked research spike — a self-contained Vite sub-project with its own ESLint config
-      'prisma-wasm-test/**',
     ],
   },
   {

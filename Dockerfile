@@ -21,8 +21,8 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
-# Copy the application source (.dockerignore keeps node_modules, dist, the
-# prisma-wasm-test spike and local cruft out of the context). Run vendor
+# Copy the application source (.dockerignore keeps node_modules, dist and local
+# cruft out of the context). Run vendor
 # explicitly here — postinstall was skipped via --ignore-scripts above — so a
 # layout drift in @prisma/prisma-schema-wasm fails loudly at this step (the
 # vendor script's anchor guards throw) instead of bundling stale artifacts.
