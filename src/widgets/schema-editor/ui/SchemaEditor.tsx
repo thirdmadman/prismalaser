@@ -75,6 +75,7 @@ export default function SchemaEditor() {
     }
 
     dispatch(setText(decompressedString ?? storedText ?? ''));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only init: read the stored schema once; re-running on later storedText changes would clobber live edits
   }, []);
 
   useEffect(() => {

@@ -30,8 +30,11 @@ Licensed GPL-3.0.
   stay as devDeps (DMMF types + the `compare:*` parity harnesses) and are never bundled.
 - Tailwind CSS 4 (via `postcss.config.mjs` — Vite reads it natively), SCSS modules,
   `lz-string` (compression), `html-to-image` (PNG export), `ramda`, `react-use`, `@iconify/react`
-- **No test framework is configured. There are no tests.** Verify with lint + typecheck +
-  build + manual browser checks.
+- **Tests: Vitest** (`npm run test`, node env, `src/**/*.test.{ts,tsx}`) — pure-logic unit
+  tests colocated with the code: the position parsers and the wasm-free validate helpers
+  (`validatePure.ts`). The wasm engine round-trip stays covered by the `compare:*` parity
+  harnesses; no component/DOM tests yet. Verify with lint + typecheck + build + manual
+  browser checks.
 
 ## Commands
 
@@ -42,6 +45,7 @@ npm run build      # tsc --noEmit && vite build → dist/ (static SPA; vite buil
 npm run preview    # serve the production build locally
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint . — ESLint 9 flat config, very strict
+npm run test       # vitest run — pure-logic unit tests (node env)
 npm run vendor     # regenerate the gitignored Prisma WASM glue + binary from node_modules
 npm run compare:format    # server (@prisma/internals) vs client (WASM) format parity harness
 npm run compare:validate  # server vs client validate/DMMF/error parity harness
