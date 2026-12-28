@@ -14,6 +14,7 @@
     "vendor": "node scripts/vendor-glue.mjs",
     "compare:format": "node scripts/compare-format.mjs",
     "compare:validate": "node scripts/compare-validate.mjs",
+    "check:completion": "node scripts/check-completion.mjs",
     "postinstall": "npm run vendor",
     "docker:build": "docker compose -f docker-compose.yaml build",
     "docker:start": "docker compose -f docker-compose.yaml up --detach",

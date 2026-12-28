@@ -35,6 +35,17 @@ declare const prismaSchemaWasm: {
    * the ANSI-colored diagnostic text.
    */
   get_dmmf(params: string): string;
+
+  /**
+   * Client-side completion (Phase 4). `schema_files` is the Multiple shape
+   * JSON.stringify([[uri, content]]) and `params` is
+   * JSON.stringify({ textDocument: { uri }, position: { line, character } })
+   * (0-based). The uri MUST be identical in both and a full `file://` URI,
+   * else db.file_id(uri) does not resolve and the engine SILENTLY returns an
+   * empty CompletionList (prisma-wasm-test/HANDOFF.md §4.2). Returns the
+   * CompletionList as a JSON string ({ isIncomplete, items }).
+   */
+  text_document_completion(schema_files: string, params: string): string;
 };
 
 export default prismaSchemaWasm;

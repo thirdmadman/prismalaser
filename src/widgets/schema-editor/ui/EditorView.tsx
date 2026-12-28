@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 
 import { monaco } from './monacoSetup';
+import { registerPrismaCompletions } from './prismaCompletions';
 import type { OnChange, OnMount } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
 import { selectTheme } from '@/app/features/configs/configsSlice';
@@ -31,6 +32,10 @@ export default function EditorView({ value }: IEditorViewProps) {
     monaco.languages.register({ id: 'prisma' });
     monaco.languages.setLanguageConfiguration('prisma', config);
     monaco.languages.setMonarchTokensProvider('prisma', language);
+    const completions = registerPrismaCompletions();
+    return () => {
+      completions.dispose();
+    };
   }, []);
 
   useEffect(() => {
